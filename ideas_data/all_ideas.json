@@ -1,0 +1,1070 @@
+{
+  "ideas": [
+    {
+      "idea_id": "meridian",
+      "idea_name": "Meridian",
+      "idea_one_liner": "Sensor-agnostic cardiac monitoring platform with personalised baseline and convergence engine, providing continuity across the full cardiac journey (chronic \u2192 acute \u2192 rehab \u2192 chronic).",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Hospital cardiology departments and ICBs serving post-discharge cardiac patients 55-80, ~1M NHS admissions yearly and rising."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Reduce 30-day readmissions and HRRP penalties; cut alert fatigue; retain discharged patients without hiring more staff."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "HRRP penalises 30-day cardiac readmissions; aging population + NHS Long Term Plan prioritise out-of-hospital monitoring."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "NHS procurement is slow and risk-averse; clinical-evidence bar is high; FHIR/Epic integration takes 6-18 months."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "US ACO pays $100-150/patient/month + risk-share; UK NHS \u00a315-30; India private hospitals \u20b9500-1,000 for readmission cuts."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Wearable OEMs (Apple, Fitbit, Withings), AWS/Azure for cloud, NHS-approved DCB0129 clinical-safety contractors gate us."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "MHRA/FDA SaMD regulators, NICE, AHSN/NIHR, BHF, Trust IG and DCB0129 approvers can each independently block adoption."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Coredio (CPSE) device-agnostic SaMD for heart-failure hemodynamics; Prolaio AI arrhythmia wearables are fast-moving entrants."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Coredio, Vivify, HRS, iRhythm Zio, Apple Watch ECG, Epic Care Companion \u2014 all single-phase point solutions, not full-journey."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Doing nothing; periodic cardiac-rehab check-ins; Apple Watch single-metric alerts; phone-based nurse follow-up calls."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "UK 65+ cohort projected to grow 20% by 2032; post-COVID digital-health adoption and smartphone penetration in 55+ rose to 70%."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Quantified-self normalises wearables in 50+; patients expect continuous monitoring after discharge, not 6-week rehab only."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Apple Watch FDA clearances, agentic AI for triage, cuffless BP trend sensing, and 5G enable continuous at-home cardiac monitoring."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "UK MHRA SaMD pathway 2026/27, EU MDR Class IIa, GDPR + DCB0129 clinical-safety, India CDSCO registration all required."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "5G coverage, smartphone ubiquity, and Epic/Cerner FHIR APIs enable scale; NHS Trust IT security review adds 6-month delay."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Clinical-evidence generation (RCT \u00a32-5M), cloud-AI compute, and senior cardiology KOLs scarce; wearable hardware costs falling."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "NHS Innovation Accelerator, NIHR i4i, BHF grants cover pilot; Series A \u00a33-8M realistic after 1 pilot + 1 published outcome."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Recession pressures elective spend but HRRP penalties are recession-proof; US CMS RPM CPT codes 99457/99458 pay $140/patient/month."
+        }
+      ]
+    },
+    {
+      "idea_id": "contraception_patch",
+      "idea_name": "Smart Contraception Patch",
+      "idea_one_liner": "AI predicts which contraceptive option is likely to suit someone before they spend months experimenting.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Core segment: 18-35 hormonal-method starters and side-effect-driven switchers; digital contraception adoption is growing."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Users want effective contraception without months of side effects, uncertainty, repeat appointments, or method switching."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Side-effect-driven discontinuation and telehealth expansion are increasing demand for personalised contraceptive counselling."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Pregnancy risk, clinician trust, and unproven predictions deter switching; prescriber integration and reimbursement reduce friction."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Insurers and self-paying switchers value fewer failed prescriptions, adverse effects, repeat visits, and unintended pregnancies."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Few validated hormone-biosensor and medical-adhesive suppliers create high qualification costs and switching barriers."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "FDA, MHRA, prescribers, payers, privacy regulators, and reproductive-rights groups can determine market access."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Natural Cycles and Oura combine regulated algorithms with wearable temperature data, bypassing hormone sensing entirely."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Natural Cycles and Clue bring regulated algorithms, brands, and datasets, but do not match hormonal methods."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Standard clinician counselling, condoms, copper IUDs, fertility-awareness apps, and trial-and-error prescribing remain accessible substitutes."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "The 1.9 billion reproductive-age women create scale, but income gaps constrain premium personalised contraception."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Users increasingly expect contraceptive decisions to prioritise autonomy, side-effect transparency, inclusivity, and shared decision-making."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Sweat and interstitial-fluid biosensors enable continuous monitoring, but reliable hormone sensing remains experimental."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "FDA/MHRA approvals plus UK GDPR and state health-data laws demand evidence, surveillance, and strict consent."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Adoption requires sexual-health clinics, e-prescribing, interoperable EHRs, certified labs, and reliable smartphone access."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Clinical-trial sites, hormone-sensor engineers, biocompatible adhesives, and diverse longitudinal datasets are scarce and costly."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Femtech attracts capital, but device-plus-SaMD trials require specialist investors and long, milestone-based funding runways."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Economic downturns squeeze self-pay femtech spending, while payers prioritise measurable reductions in contraceptive failure costs."
+        }
+      ]
+    },
+    {
+      "idea_id": "smart_toilet",
+      "idea_name": "Smart Toilet Health Scanner",
+      "idea_one_liner": "A toilet attachment that passively monitors urine and waste daily for early disease signals.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Health-conscious adults 50+ and chronic kidney disease patients represent an 850M-person globally growing segment."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Early detection of kidney disease, diabetes, and UTIs without invasive blood draws or repeat clinic visits."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Aging populations, rising chronic disease prevalence, and preventive-care reimbursement shifts drive passive monitoring demand."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Privacy taboo around waste data and plumbing retrofit complexity create significant customer switching friction."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Insurers and affluent 50+ patients will pay $500-2000 device plus $20-50 monthly subscription for actionable biomarker insights."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Sensor makers, plumbing OEMs like Toto and Kohler, plus cloud-AI providers are core supply dependencies."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "FDA, MHRA, and GDPR regulators, insurers, hospital systems, and water utilities can each independently block adoption."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Withings U-Scan, Casana's smart seat, and Stanford prototypes are fast-moving new entrants with consumer hardware traction."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Established rivals include annual lab urine tests, Dexcom CGMs, and Function Health's $500 direct-to-consumer blood panels."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Customers substitute with quarterly bloodwork, smartwatch ECG alerts, or at-home urine dipstick kits under $30."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "By 2030, 1 in 6 people globally will be over 50, sharply expanding chronic disease monitoring demand."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Quantified-self culture normalizes passive biometrics; parallel privacy backlash intensifies scrutiny on waste-derived health data."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "AI spectroscopy, microfluidic chips, and on-device inference now enable affordable toilet-seat biomarker detection."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "FDA Class II medical device clearance plus GDPR and HIPAA compliance for waste-derived biometric data is required."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Home broadband, smart-home hubs, and retrofit plumbing limit adoption across multi-family dwellings and rental units."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Optical sensors, reagent strips, and rare-earth elements face supply chain volatility and steadily rising unit costs."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Digital health VC rebounded in 2025-26; FDA-cleared medtech commands Series A valuation premiums of 2-3x."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Healthcare cost inflation pushes insurers toward preventive monitoring, creating recession-resistant demand for chronic care tech."
+        }
+      ]
+    },
+    {
+      "idea_id": "ivf_closed_loop",
+      "idea_name": "IVF Closed-Loop Hormone Delivery",
+      "idea_one_liner": "Wearable that continuously measures reproductive hormones and auto-delivers the right dose via a subcutaneous pump throughout an IVF cycle.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "US IVF patients aged 30-44, ~80K fresh cycles annually and growing 5-10% yearly."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Maximize mature egg yield and live-birth odds while minimizing clinic visits, injections, and cycle-cancellation anxiety."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Employer-covered fertility benefits surged; ASRM reports record cycles and rising OHSS rates from aggressive stimulation protocols."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Patients trust their REI's protocol; switching means abandoning a years-long clinic relationship and risking cycle failure."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Self-pay IVF patients already pay $20-30K per cycle; confident, high-income buyers will pay $5-10K add-on for success uplift."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Merck/Organon and Ferring supply gonadotropins; Insulet and Medtronic dominate subcutaneous pump platforms we must license."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "REIs control prescription authority and ultrasound interpretation; ASRM guideline writers can block or endorse our dosing claims."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Startups like Oxford University continuous E2 patches, Eli Lilly's connected fertility acquisitions threaten our sensing core."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Evernorth, Progyny, and Alife own IVF workflow data; established but static, weak on real-time hormone analytics."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Manual Gonal-F pen injections plus twice-weekly blood draws remain the default; Embr Labs, Maven telehealth offer cheaper support."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "US female first-birth age hit 27.1 in 2024; TFR at 1.6 fuels 10%+ projected IVF volume growth through 2032."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Dexcom-style passive continuous monitoring has reset consumer expectations; patients now expect wearable, app-native fertility care."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Aptamer-based E2 microneedle sensors cleared early animal trials in 2025; closed-loop insulin pumps provide the dosing regulatory template."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "FDA combo-product pathway requires separate PMA for pump and BLA for biologic, plus SaMD review for dosing algorithm."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Refrigerated cold-chain biologics and accredited reproductive endocrinology clinics are minimum-viable distribution infrastructure today."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Recombinant FSH API costs rose 9% in 2024; stable-isotope hormone assay reagents face single-source supplier risk."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Femtech funding rebounded to $2.2B in 2025; Phase III combination-product trials still need $80-150M before exit."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Recession-sensitive elective spend, yet employer fertility benefits insulated 2024 cycle volumes even during consumer pullbacks."
+        }
+      ]
+    },
+    {
+      "idea_id": "digital_twin_foot",
+      "idea_name": "Digital Twin Foot",
+      "idea_one_liner": "AI Home Foot Screening for Diabetes Using Smartphone Vision, Thermal Analysis, and Pressure Monitoring.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Within 589 million adults with diabetes, neuropathy and prior-ulcer patients form a growing beachhead."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Patients want simple home checks that reveal change early, reducing ulcer anxiety and clinic visits."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Rising diabetes prevalence and podiatry backlogs shift prevention from episodic exams toward remote monitoring."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Phone-only onboarding lowers switching friction; clinical trust, image quality, and workflow integration remain barriers."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Risk-bearing health systems and insurers pay most for scalable monitoring linked to fewer ulcer-related admissions."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Apple and Android camera APIs, EHR/CGM vendors, podiatrists, and later thermal-sensor manufacturers are critical."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "MHRA/FDA regulators, NHS/insurer payers, podiatrists, diabetes charities, and EHR gatekeepers determine adoption."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Siren and Spectral AI differentiate through smart socks and multispectral imaging rather than phone-only screening."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Podimetrics SmartMat and Orpyx insoles offer validated sensing, but require dedicated hardware and payer integration."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Monitoring-and-prompting competes with free self-checks, podiatry visits, and sensor mats, limiting diagnostic-level pricing."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "Ageing populations and 589 million adults with diabetes expand demand; digital exclusion concentrates among low-income patients."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "CGM-driven self-monitoring normalises daily data, but foot-image embarrassment and surveillance concerns threaten adherence."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "On-device vision, low-cost thermal attachments, pressure insoles, and CGM APIs enable longitudinal multimodal risk tracking."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "Monitoring-and-referral claims avoid diagnosis and amputation prediction, narrowing regulatory scope but requiring evidence and privacy controls."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Smartphone penetration, cloud hosting, CGM/EHR APIs, and podiatry referral pathways enable scale; interoperability gaps constrain it."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Representative longitudinal foot-image datasets, clinical annotators, and validation cohorts are scarcer than cameras or cloud compute."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Phone-camera MVP is capital-light; NIHR and Innovate UK grants can fund evidence before institutional investment."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Healthcare inflation strengthens prevention economics, yet constrained NHS budgets lengthen procurement and suppress self-pay demand."
+        }
+      ]
+    },
+    {
+      "idea_id": "smart_tampon",
+      "idea_name": "Smart Tampon / Period Product",
+      "idea_one_liner": "Smart menstrual pad/tampon with built-in sensors that analyse menstrual fluid for iron-loss, heavy bleeding, infections, hormonal changes \u2014 sends data to an app.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Health-conscious women aged 25-40, urban, $80K+ income; Quantified-Self adopters growing roughly 15% YoY."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Monthly health baseline without clinic visits; early detection of iron, hormone, and infection anomalies."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Femtech funding rebounded to $1.1B in 2024; WHO classified menstrual health as public-health priority."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Menstrual-product brand loyalty exceeds 60%; HealthKit auto-sync and subscription delivery halve switching friction."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Endometriosis and iron-deficiency patients will pay $30-50 monthly; general wellness users cap at $5-10."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Depends on FDA-registered OEMs (Edgewell, Kimberly-Clark), biosensor IP licensors (Abbott, Dexcom), and BLE chip vendors."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "ACOG, MHRA, FDA gate clinical claims; Flo Health (70M users) and Clue can clone the data layer."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Qvin raised $12M in 2024, NextGen Jane still in trials; Apple Watch temperature sensors threaten adjacent biomarkers."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Tampax and Kotex hold brand trust but lack biosensors; Clue and Flo have 200M+ users without hardware."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Mira fertility monitor ($159), LetsGetChecked blood kits, and lab hormone panels offer clinic-grade substitutes."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "Menstrual-product tax removed in 14 US states by 2025; aging population drives perimenopause-tracking demand."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Cycle-syncing TikTok passed 3B views; post-Dobbs data-privacy fears deter Big-Tech reproductive-health plays."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Electrochemical biosensors shrunk below 5mm; BLE Low Energy and coin cells enable thin in-body device formats."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "Triple pathway: FDA Class III medical device, EU MDR 2017/745, plus body-fluid biohazard rules \u2014 3-5 year clearance."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Requires HIPAA-compliant cloud (AWS BAA, GCP Healthcare) and native iOS HealthKit and Android Health Connect integration."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Medical-grade silicone up 18% since 2022; lithium coin-cell shipping restrictions complicate global fulfillment."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Femtech Series A typically $15-30M; UK Horizon Europe and NIH SBIR grants actively fund women's-health hardware."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "NHS diagnostic backlog fuels at-home demand; inflation trims discretionary femtech spend; GLP-1 normalizes self-monitoring."
+        }
+      ]
+    },
+    {
+      "idea_id": "menstrual_diagnostic_kit",
+      "idea_name": "Menstrual Blood Diagnostic Kit",
+      "idea_one_liner": "Mail-in menstrual blood test that screens for iron deficiency, hormone imbalance, endometriosis, PCOS, infections, and fertility markers \u2014 like 23andMe for periods.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Women aged 18-45 with cycle-related symptoms; 1.9B reproductive-age women globally, femtech adopters 12% YoY."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Earlier PCOS, endometriosis, and iron-deficiency detection without invasive blood draws or specialist waitlists."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "PCOS diagnosis still averages 2+ years and 3+ doctors; average endometriosis diagnosis delay is 7-10 years."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Taboo and disgust barriers to handling menstrual blood; trust depends on clinician endorsement and validated biomarkers."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Affluent symptomatic women pay $89-149 per kit; insurers reimburse once we link results to reduced specialist visits."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "CLIA-certified labs, multiplex immunoassay OEMs, USPS/royal-mail logistics, app developers, and gynaecologist advisors are critical."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "FDA LDT rule, MHRA IVD regs, ACOG, ASRM, women's-health charities, and TikTok gynae influencers shape adoption."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Qvin (Q-pad), NextGen Jane, and hormonal-health CGM startups threaten our mailed-sample, lab-analysis model."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Modern Fertility (Ro), Thorne, Everlywell, and CGM brands have trust + scale; none test menstrual blood specifically."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "Standard serum blood tests via GP, DIY symptom trackers, ovulation strips, and fertility clinics substitute for our kit."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "Female workforce participation hit 47% globally; women control $30T in spending, accelerating femtech adoption in cities."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Period-positive social media normalises menstrual blood; pelvic-floor discourse reduces disgust barriers to home testing."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Multiplexed cytokine arrays, dried-blood-spot microfluidics, and at-home RNA extraction now make monthly mail-in kits viable."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "FDA LDT final rule (2024) plus EU IVDR require analytical/clinical validation; HIPAA, GDPR, and DPDP apply to results data."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "National postal networks, certified labs in 3+ regions, and tele-gynaecology partnerships enable scale; rural last-mile lags."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Recombinant cytokine reagents and CLIA lab capacity tighten; representative population datasets are scarcer than assay tech."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Femtech rebounded to $2.2B in 2025; CLIA-validated LDT plus biomarker IP can secure Series A within 18 months of launch."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Self-pay femtech demand softened in 2023 but rebounded; employer fertility benefits now cover 40% of US large-firm employees."
+        }
+      ]
+    },
+    {
+      "idea_id": "probiotic_tampon",
+      "idea_name": "Probiotic Tampon (Vaginal Microbiome Therapy)",
+      "idea_one_liner": "Tampon infused with clinically validated probiotics that dissolves after use to restore vaginal microbiome \u2014 different versions for BV, yeast, post-antibiotic, and menopause.",
+      "stickies": [
+        {
+          "exercise": "Market Forces",
+          "section": "WHO",
+          "question": "Who are your most important customers, and is this group growing or shrinking?",
+          "skill": "value-proposition",
+          "text": "Women with recurrent BV (30% lifetime prevalence) and yeast infections; chronic sufferers form a beachhead worth $5B+ annually."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WHY",
+          "question": "What are your customers trying to achieve, and what do they want more (or less) of?",
+          "skill": "value-proposition",
+          "text": "Stop recurring infections without repeated antibiotic courses, plus restore comfort, confidence, and intimate health long-term."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "TRENDS",
+          "question": "What major changes or problems are happening in this market right now?",
+          "skill": "market-scan",
+          "text": "Antibiotic resistance and microbiome research boom drive demand for non-antibiotic women's-health interventions."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "SWITCH",
+          "question": "What stops customers from trying a new solution, or what makes it easy to switch?",
+          "skill": "porters-five-forces",
+          "text": "Clinical evidence and gynaecologist endorsement gate adoption; subscription auto-delivery and pharmacy presence reduce friction."
+        },
+        {
+          "exercise": "Market Forces",
+          "section": "WTP",
+          "question": "What types of customers are willing to pay the most and what are they willing to pay for?",
+          "skill": "pricing-strategy",
+          "text": "Recurrent sufferers pay $25-40 monthly subscription; one-off wellness buyers cap at $15; insurers reimburse if outcomes shown."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUPPLY",
+          "question": "Who do we depend on to create, deliver, or support our offer?",
+          "skill": "porters-five-forces",
+          "text": "Lactobacillus strain suppliers (Chr. Hansen, Lallemand), cold-chain logistics, gynaecology KOLs, and tampon OEMs gate us."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "STAKE",
+          "question": "Who else can influence whether our business model works?",
+          "skill": "porters-five-forces",
+          "text": "ACOG clinical guidelines, FDA OTC-vs-Rx classification, and influencers like Dr. Jen Gunter shape prescriber confidence."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "ENTRY",
+          "question": "Who are the new or fast-growing players, and how are they different?",
+          "skill": "porters-five-forces",
+          "text": "Seed, Evvy, and Juno Bio are microbiome-test-first players; Lactobact and others trial oral/vaginal probiotic combos."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "RIVAL",
+          "question": "Who are the established competitors, and what are their strengths and weaknesses?",
+          "skill": "porters-five-forces",
+          "text": "Metronidazole/flagyl generics are cheap but drive resistance; RepHresh and Vagasil are well-marketed but weakly evidenced."
+        },
+        {
+          "exercise": "Industry Forces",
+          "section": "SUB",
+          "question": "What alternative products or services could customers use instead of ours?",
+          "skill": "porters-five-forces",
+          "text": "GP antibiotic scripts, boric-acid suppositories, yogurt folk-remedies, oral probiotics (Seed V-Women), and lifestyle changes."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "SOCIO",
+          "question": "What changes in income, spending, population, or lifestyle could affect demand?",
+          "skill": "market-scan",
+          "text": "Disposable-income concentration in millennial women; rising BV rates linked to reduced oestrogen, antibiotic overuse, and douching."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "CULT",
+          "question": "What changes in people's values, habits, or expectations could affect your business?",
+          "skill": "market-scan",
+          "text": "Microbiome awareness makes 'good bacteria' framing mainstream; gut/vaginal health discourse normalised on TikTok and Instagram."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "TECH",
+          "question": "What new technologies are emerging that could impact your business?",
+          "skill": "market-scan",
+          "text": "Microencapsulation stabilises probiotic viability; metagenomic sequencing lets us validate strain-level clinical outcomes cheaply."
+        },
+        {
+          "exercise": "Key Trends",
+          "section": "REG",
+          "question": "What laws, rules, or regulations might affect your business?",
+          "skill": "market-scan",
+          "text": "FDA probiotic-drug pathway is murky; EU Novel Food approval and MHRA borderline classification need early legal clarity."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "INFRA",
+          "question": "What infrastructure helps or limits how this business can operate?",
+          "skill": "business-model",
+          "text": "Cold-chain fulfillment (2-8C) plus DTC subscription platforms (Shopify, Recharge) and pharmacy distribution contracts are essential."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "RES",
+          "question": "What important resources are getting more expensive, scarce, or difficult to access?",
+          "skill": "business-model",
+          "text": "Clinically validated Lactobacillus strains are scarce; cold-pack shipping rates rose 22% YoY; tampon cotton prices volatile."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "CAP",
+          "question": "How easy or hard is it to get funding, investment, credit, or financial support?",
+          "skill": "business-model",
+          "text": "Femtech-microbiome VCs (Khosla, Seventure) active; clinical-trial costs $5-10M before US Series A scale-up."
+        },
+        {
+          "exercise": "Macro-Econ",
+          "section": "ECON",
+          "question": "What is happening in the wider economy, and how could it affect demand?",
+          "skill": "market-scan",
+          "text": "Recession pushes women from specialist visits to self-care subscriptions; employer women's-health benefits now cover 20% of US staff."
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-07-15",
+  "version": "v3-8ideas"
+}
