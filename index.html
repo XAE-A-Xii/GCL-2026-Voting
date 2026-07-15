@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GCL 2026 — Vote on the Ideas</title>
+
+<!-- Firebase SDK (for live multi-user vote sync) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+  // === FIREBASE CONFIG — GCL 2026 voting ===
+  // (Firebase client-side API keys are safe to expose; security is via Realtime DB Rules)
+  const FIREBASE_CONFIG = {
+    apiKey:            "AIzaSyCjQ2riaBzSz4AKfXZ1HyWk-RdxahvZwHQ",
+    authDomain:        "gcl-2026-voting.firebaseapp.com",
+    databaseURL:       "https://gcl-2026-voting-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:         "gcl-2026-voting",
+    storageBucket:     "gcl-2026-voting.firebasestorage.app",
+    messagingSenderId: "1032095739419",
+    appId:             "1:1032095739419:web:8adfc3b7e2db6a46d0d2be"
+  };
+  // =============================================================
+  let db = null;
+  let firebaseReady = false;
+  try {
+    if (!FIREBASE_CONFIG.apiKey.startsWith("REPLACE")) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+      firebaseReady = true;
+    } else {
+      console.info("[voting] Firebase not configured — running in offline mode. See DEPLOY.md.");
+    }
+  } catch (e) {
+    console.warn("[voting] Firebase init failed:", e);
+  }
+</script>
+<style>
+  :root {
+    --bg: #fafbfc;
+    --ink: #1a1d22;
+    --muted: #6b7280;
+    --rule: #e5e7eb;
+    --rule-strong: #d1d5db;
+    --accent: #ff5ec4;
+    --gold: #f59e0b;
+    --silver: #9ca3af;
+    --bronze: #b45309;
+    --card: #ffffff;
+    --slot-empty: #f3f4f6;
+    --slot-fill: #ecfeff;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  body { padding: 32px 32px 96px; }
+
+  header { max-width: 1280px; margin: 0 auto 24px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { color: var(--muted); font-size: 14px; }
+
+  .layout {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+  }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; }
+    .podium { position: static !important; }
+  }
+
+  /* === Idea cards === */
+  .ideas {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px;
+    transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+    cursor: grab;
+    user-select: none;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .card.dragging { opacity: 0.4; }
+  .card.ranked { border-left: 4px solid var(--accent); }
+  .card.ranked-1 { border-left-color: var(--gold); }
+  .card.ranked-2 { border-left-color: var(--silver); }
+  .card.ranked-3 { border-left-color: var(--bronze); }
+
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .card .one-liner { color: var(--muted); font-size: 12px; margin-bottom: 12px; line-height: 1.4; }
+  .card .rank-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+    background: var(--rule); color: var(--muted); margin-left: 8px;
+    vertical-align: middle;
+  }
+  .card.ranked-1 .rank-badge { background: var(--gold); color: white; }
+  .card.ranked-2 .rank-badge { background: var(--silver); color: white; }
+  .card.ranked-3 .rank-badge { background: var(--bronze); color: white; }
+
+  .stickies-h { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px; }
+  .sticky {
+    background: #fff7fb;
+    border: 1px solid #f6c5ec;
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .sticky .sec { font-weight: 600; color: var(--ink); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .sticky .sec.mf { color: #c026d3; }
+  .sticky .sec.if { color: #2563eb; }
+  .sticky .sec.kt { color: #059669; }
+  .sticky .sec.me { color: #ea580c; }
+
+  /* === Podium (right column) === */
+  .podium {
+    position: sticky; top: 24px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px;
+    height: fit-content;
+  }
+  .podium h2 { margin: 0 0 4px; font-size: 16px; }
+  .podium .sub { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+  .slot {
+    border: 2px dashed var(--rule-strong);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    min-height: 64px;
+    background: var(--slot-empty);
+    transition: background 0.15s, border-color 0.15s;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .slot.drag-over { background: var(--slot-fill); border-color: var(--accent); border-style: solid; }
+  .slot.filled { background: var(--card); border-style: solid; border-color: var(--rule); }
+  .slot .label { font-weight: 700; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .slot.gold .label { color: var(--gold); }
+  .slot.silver .label { color: var(--silver); }
+  .slot.bronze .label { color: var(--bronze); }
+  .slot .idea-name { font-weight: 600; font-size: 14px; flex: 1; }
+  .slot .remove { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .slot .remove:hover { color: var(--ink); }
+  .slot.empty .idea-name { color: var(--muted); font-style: italic; font-weight: 400; }
+
+  /* === Controls === */
+  .controls {
+    display: flex; gap: 8px; align-items: center;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  .btn {
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: 6px; padding: 6px 12px;
+    font: inherit; color: var(--ink);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .voter-name {
+    flex: 1; padding: 6px 10px;
+    border: 1px solid var(--rule); border-radius: 6px;
+    font: inherit;
+  }
+  .results {
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule);
+    font-size: 12px; color: var(--muted);
+  }
+  .results .line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .results .line b { color: var(--ink); }
+  .results.empty { display: none; }
+  /* === Glossary === */
+  .glossary {
+    max-width: 1280px; margin: 0 auto 20px;
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 14px 18px;
+  }
+  .glossary summary {
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    color: var(--ink);
+  }
+  .glossary summary:hover { color: var(--accent); }
+  .glossary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; margin-top: 12px;
+  }
+  .g-ex h4 { margin: 0 0 8px; font-size: 13px; color: var(--accent); }
+  .g-ex h4 span { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .g-ex dl { margin: 0; }
+  .g-ex dt {
+    display: inline-block; min-width: 60px;
+    font-weight: 700; font-size: 11px;
+    background: var(--rule); padding: 1px 6px; border-radius: 3px;
+    color: var(--ink); margin-right: 6px;
+  }
+  .g-ex dd { display: inline; margin: 0; font-size: 12px; color: var(--muted); }
+  .g-ex dd::after { content: ""; display: block; height: 4px; }
+
+  /* === Quick-rank button row === */
+  .rank-buttons {
+    display: flex; gap: 4px; margin-bottom: 10px;
+  }
+  .rank-buttons .rb {
+    flex: 1;
+    padding: 4px 0;
+    border: 1px solid var(--rule);
+    background: #fff;
+    border-radius: 4px;
+    font: inherit; font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.1s;
+  }
+  .rank-buttons .rb:hover { border-color: var(--ink); color: var(--ink); }
+  .rank-buttons .rb.gold:hover  { border-color: var(--gold);   color: var(--gold); }
+  .rank-buttons .rb.silver:hover { border-color: var(--silver); color: var(--silver); }
+  .rank-buttons .rb.bronze:hover { border-color: var(--bronze); color: var(--bronze); }
+  .rank-buttons .rb.active {
+    color: white; border-color: transparent;
+  }
+  .rank-buttons .rb.gold.active  { background: var(--gold); }
+  .rank-buttons .rb.silver.active { background: var(--silver); }
+  .rank-buttons .rb.bronze.active { background: var(--bronze); }
+
+  /* === Live leaderboard === */
+  .leaderboard {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  .leaderboard h3 { margin: 0 0 4px; font-size: 14px; }
+  .lb-sub { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .lb-list { display: flex; flex-direction: column; gap: 6px; }
+  .lb-empty { color: var(--muted); font-style: italic; font-size: 12px; padding: 8px 0; }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: #fafbfc;
+  }
+  .lb-medal { font-size: 16px; }
+  .lb-name { font-weight: 600; font-size: 13px; }
+  .lb-pts { font-size: 12px; color: var(--ink); }
+  .lb-pts b { color: var(--accent); font-size: 14px; }
+  .lb-breakdown {
+    grid-column: 2 / 4;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  .lb-recent {
+    margin-top: 10px; padding-top: 8px;
+    border-top: 1px dashed var(--rule);
+    font-size: 11px;
+  }
+  .lb-rh { color: var(--muted); margin-right: 6px; }
+  .lb-chip {
+    display: inline-block;
+    background: var(--rule);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin: 2px 4px 2px 0;
+    font-size: 11px;
+  }
+
+  /* === 5-card responsive grid === */
+  .ideas { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+
+  .help {
+    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px;
+    padding: 8px 10px; font-size: 12px; margin-top: 12px;
+    color: #78350f;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏆 GCL 2026 — Vote on the Ideas</h1>
+  <div class="sub">Drag any idea card into 🥇/🥈/🥉 slots. Ranked top 3. Reload-safe (auto-saves).</div>
+</header>
+
+<details class="glossary">
+  <summary>📖 What do the section codes (WHO, WTP, SUB…) mean?</summary>
+  <div class="glossary-grid">
+    <div class="g-ex"><h4>Market Forces <span>5 questions</span></h4>
+      <dl>
+        <dt>WHO</dt><dd>Who are your most important customers, and is this group growing or shrinking?</dd>
+        <dt>WHY</dt><dd>What are customers trying to achieve, and what do they want more (or less) of?</dd>
+        <dt>TRENDS</dt><dd>What major changes or problems are happening in this market right now?</dd>
+        <dt>SWITCH</dt><dd>What stops customers from trying a new solution, or what makes it easy to switch?</dd>
+        <dt>WTP</dt><dd><b>Willingness To Pay</b> — what types of customers pay the most and for what?</dd>
+      </dl>
+    </div>
+    <div class="g-ex"><h4>Industry Forces <span>5 questions (Porter's Five Forces)</span></h4>
+      <dl>
+        <dt>SUPPLY</dt><dd>Suppliers/Partners — who do we depend on to create, deliver, or support our offer?</dd>
+        <dt>STAKE</dt><dd>Stakeholders — regulators, governments, unions, investors that can block or enable us.</dd>
+        <dt>ENTRY</dt><dd>New entrants / insurgents — fast-growing players using tech in a different way.</dd>
+        <dt>RIVAL</dt><dd>Competitors / incumbents — established players with strengths and weaknesses.</dd>
+        <dt>SUB</dt><dd><b>Substitute</b> products — what else could customers use instead of ours?</dd>
+      </dl>
+    </div>
+    <div class="g-ex"><h4>Key Trends <span>4 questions</span></h4>
+      <dl>
+        <dt>SOCIO</dt><dd>Socioeconomic — income, spending, population, lifestyle changes affecting demand.</dd>
+        <dt>CULT</dt><dd>Societal / cultural — values, habits, expectations that could affect the business.</dd>
+        <dt>TECH</dt><dd>Technologies — emerging tech that could impact (help or threaten) the business.</dd>
+        <dt>REG</dt><dd>Regulatory — laws, rules, regulations that might affect the business.</dd>
+      </dl>
+    </div>
+    <div class="g-ex"><h4>Macro-Economic Forces <span>4 questions</span></h4>
+      <dl>
+        <dt>INFRA</dt><dd>Infrastructure — what helps or limits how the business can operate?</dd>
+        <dt>RES</dt><dd><b>Resources</b> — what's getting more expensive, scarce, or hard to access?</dd>
+        <dt>CAP</dt><dd><b>Capital markets</b> — how easy/hard is funding, investment, credit, financial support?</dd>
+        <dt>ECON</dt><dd><b>Economy</b> — what's happening in the wider economy and how could it affect demand?</dd>
+      </dl>
+    </div>
+  </div>
+</details>
+
+<div class="layout">
+  <div class="ideas" id="ideas"></div>
+
+  <aside class="podium">
+    <h2>Your ranking</h2>
+    <div class="sub">Top 3 — drag from left or click <b>+ Add to 🥇</b></div>
+
+    <div class="slot gold" data-rank="1">
+      <span class="label">🥇 1st</span>
+      <span class="idea-name">—</span>
+      <button class="remove" hidden>×</button>
+    </div>
+    <div class="slot silver" data-rank="2">
+      <span class="label">🥈 2nd</span>
+      <span class="idea-name">—</span>
+      <button class="remove" hidden>×</button>
+    </div>
+    <div class="slot bronze" data-rank="3">
+      <span class="label">🥉 3rd</span>
+      <span class="idea-name">—</span>
+      <button class="remove" hidden>×</button>
+    </div>
+
+    <div class="controls">
+      <input type="text" class="voter-name" id="voter-name" placeholder="Your name (e.g. Pratham)" />
+      <button class="btn primary" id="submit-vote">Submit vote</button>
+    </div>
+
+    <div class="help">
+      💡 Click any card's <b>+ Add to 🥇/🥈/🥉</b> buttons, OR drag between slots. Click <b>×</b> to remove. Click <b>Submit vote</b> to publish to the team leaderboard.
+    </div>
+
+    <div class="leaderboard">
+      <h3>🏆 Live Leaderboard</h3>
+      <div class="lb-sub"><span id="lb-count">0</span> teammate<span id="lb-s">s</span> voted · updates live</div>
+      <div class="lb-list" id="lb-list">
+        <div class="lb-empty">No votes yet. Be the first!</div>
+      </div>
+    </div>
+
+    <div class="results" id="results">
+      <div class="line"><span>🥇</span><b id="r1">—</b></div>
+      <div class="line"><span>🥈</span><b id="r2">—</b></div>
+      <div class="line"><span>🥉</span><b id="r3">—</b></div>
+      <div class="line" style="margin-top:8px; border-top:1px solid var(--rule); padding-top:8px;"><span>Voter</span><b id="rv">—</b></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const STATE_KEY = "gcl-2026-vote-v1";
+
+// === State ===
+// Local state (this voter's picks) + remote state (all teammates' picks from Firebase)
+let state = loadState();
+let allVotes = {};   // { voterName: { ranks: {...}, at: timestamp } }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return { ranks: {}, voter: "" };
+    return JSON.parse(raw);
+  } catch { return { ranks: {}, voter: "" }; }
+}
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+// === Firebase sync ===
+// Subscribe to /votes — every change updates allVotes and re-renders leaderboard
+function subscribeVotes() {
+  if (!firebaseReady) return;
+  db.ref('votes').on('value', snap => {
+    allVotes = snap.val() || {};
+    renderLeaderboard();
+  });
+}
+function pushVoteToFirebase(voter, ranks) {
+  if (!firebaseReady) return;
+  // Voter name as key (sanitised)
+  const safeKey = voter.replace(/[.#$/[\]]/g, '_').slice(0, 60) || 'anonymous';
+  db.ref('votes/' + safeKey).set({
+    ranks,
+    voter,
+    at: firebase.database.ServerValue.TIMESTAMP,
+  });
+}
+
+// === Inline data (4 ideas × 18 stickies each) ===
+// Source: ideas_data/all_ideas.json
+const DATA = {"ideas":[{"idea_id":"meridian","idea_name":"Meridian","idea_one_liner":"Sensor-agnostic cardiac monitoring platform with personalised baseline and convergence engine, providing continuity across the full cardiac journey (chronic \u2192 acute \u2192 rehab \u2192 chronic).","stickies":[{"exercise":"Market Forces","section":"WHO","question":"Who are your most important customers, and is this group growing or shrinking?","skill":"value-proposition","text":"Hospital cardiology departments and ICBs serving post-discharge cardiac patients 55-80, ~1M NHS admissions yearly and rising."},{"exercise":"Market Forces","section":"WHY","question":"What are your customers trying to achieve, and what do they want more (or less) of?","skill":"value-proposition","text":"Reduce 30-day readmissions and HRRP penalties; cut alert fatigue; retain discharged patients without hiring more staff."},{"exercise":"Market Forces","section":"TRENDS","question":"What major changes or problems are happening in this market right now?","skill":"market-scan","text":"HRRP penalises 30-day cardiac readmissions; aging population + NHS Long Term Plan prioritise out-of-hospital monitoring."},{"exercise":"Market Forces","section":"SWITCH","question":"What stops customers from trying a new solution, or what makes it easy to switch?","skill":"porters-five-forces","text":"NHS procurement is slow and risk-averse; clinical-evidence bar is high; FHIR/Epic integration takes 6-18 months."},{"exercise":"Market Forces","section":"WTP","question":"What types of customers are willing to pay the most and what are they willing to pay for?","skill":"pricing-strategy","text":"US ACO pays $100-150/patient/month + risk-share; UK NHS \u00a315-30; India private hospitals \u20b9500-1,000 for readmission cuts."},{"exercise":"Industry Forces","section":"SUPPLY","question":"Who do we depend on to create, deliver, or support our offer?","skill":"porters-five-forces","text":"Wearable OEMs (Apple, Fitbit, Withings), AWS/Azure for cloud, NHS-approved DCB0129 clinical-safety contractors gate us."},{"exercise":"Industry Forces","section":"STAKE","question":"Who else can influence whether our business model works?","skill":"porters-five-forces","text":"MHRA/FDA SaMD regulators, NICE, AHSN/NIHR, BHF, Trust IG and DCB0129 approvers can each independently block adoption."},{"exercise":"Industry Forces","section":"ENTRY","question":"Who are the new or fast-growing players, and how are they different?","skill":"porters-five-forces","text":"Coredio (CPSE) device-agnostic SaMD for heart-failure hemodynamics; Prolaio AI arrhythmia wearables are fast-moving entrants."},{"exercise":"Industry Forces","section":"RIVAL","question":"Who are the established competitors, and what are their strengths and weaknesses?","skill":"porters-five-forces","text":"Coredio, Vivify, HRS, iRhythm Zio, Apple Watch ECG, Epic Care Companion \u2014 all single-phase point solutions, not full-journey."},{"exercise":"Industry Forces","section":"SUB","question":"What alternative products or services could customers use instead of ours?","skill":"porters-five-forces","text":"Doing nothing; periodic cardiac-rehab check-ins; Apple Watch single-metric alerts; phone-based nurse follow-up calls."},{"exercise":"Key Trends","section":"SOCIO","question":"What changes in income, spending, population, or lifestyle could affect demand?","skill":"market-scan","text":"UK 65+ cohort projected to grow 20% by 2032; post-COVID digital-health adoption and smartphone penetration in 55+ rose to 70%."},{"exercise":"Key Trends","section":"CULT","question":"What changes in people's values, habits, or expectations could affect your business?","skill":"market-scan","text":"Quantified-self normalises wearables in 50+; patients expect continuous monitoring after discharge, not 6-week rehab only."},{"exercise":"Key Trends","section":"TECH","question":"What new technologies are emerging that could impact your business?","skill":"market-scan","text":"Apple Watch FDA clearances, agentic AI for triage, cuffless BP trend sensing, and 5G enable continuous at-home cardiac monitoring."},{"exercise":"Key Trends","section":"REG","question":"What laws, rules, or regulations might affect your business?","skill":"market-scan","text":"UK MHRA SaMD pathway 2026/27, EU MDR Class IIa, GDPR + DCB0129 clinical-safety, India CDSCO registration all required."},{"exercise":"Macro-Econ","section":"INFRA","question":"What infrastructure helps or limits how this business can operate?","skill":"business-model","text":"5G coverage, smartphone ubiquity, and Epic/Cerner FHIR APIs enable scale; NHS Trust IT security review adds 6-month delay."},{"exercise":"Macro-Econ","section":"RES","question":"What important resources are getting more expensive, scarce, or difficult to access?","skill":"business-model","text":"Clinical-evidence generation (RCT \u00a32-5M), cloud-AI compute, and senior cardiology KOLs scarce; wearable hardware costs falling."},{"exercise":"Macro-Econ","section":"CAP","question":"How easy or hard is it to get funding, investment, credit, or financial support?","skill":"business-model","text":"NHS Innovation Accelerator, NIHR i4i, BHF grants cover pilot; Series A \u00a33-8M realistic after 1 pilot + 1 published outcome."},{"exercise":"Macro-Econ","section":"ECON","question":"What is happening in the wider economy, and how could it affect demand?","skill":"market-scan","text":"Recession pressures elective spend but HRRP penalties are recession-proof; US CMS RPM CPT codes 99457/99458 pay $140/patient/month."}]},{"idea_id":"contraception_patch","idea_name":"Smart Contraception Patch","idea_one_liner":"AI predicts which contraceptive option is likely to suit someone before they spend months experimenting.","stickies":[{"exercise":"Market Forces","section":"WHO","question":"Who are your most important customers, and is this group growing or shrinking?","skill":"value-proposition","text":"Core segment: 18-35 hormonal-method starters and side-effect-driven switchers; digital contraception adoption is growing."},{"exercise":"Market Forces","section":"WHY","question":"What are your customers trying to achieve, and what do they want more (or less) of?","skill":"value-proposition","text":"Users want effective contraception without months of side effects, uncertainty, repeat appointments, or method switching."},{"exercise":"Market Forces","section":"TRENDS","question":"What major changes or problems are happening in this market right now?","skill":"market-scan","text":"Side-effect-driven discontinuation and telehealth expansion are increasing demand for personalised contraceptive counselling."},{"exercise":"Market Forces","section":"SWITCH","question":"What stops customers from trying a new solution, or what makes it easy to switch?","skill":"porters-five-forces","text":"Pregnancy risk, clinician trust, and unproven predictions deter switching; prescriber integration and reimbursement reduce friction."},{"exercise":"Market Forces","section":"WTP","question":"What types of customers are willing to pay the most and what are they willing to pay for?","skill":"pricing-strategy","text":"Insurers and self-paying switchers value fewer failed prescriptions, adverse effects, repeat visits, and unintended pregnancies."},{"exercise":"Industry Forces","section":"SUPPLY","question":"Who do we depend on to create, deliver, or support our offer?","skill":"porters-five-forces","text":"Few validated hormone-biosensor and medical-adhesive suppliers create high qualification costs and switching barriers."},{"exercise":"Industry Forces","section":"STAKE","question":"Who else can influence whether our business model works?","skill":"porters-five-forces","text":"FDA, MHRA, prescribers, payers, privacy regulators, and reproductive-rights groups can determine market access."},{"exercise":"Industry Forces","section":"ENTRY","question":"Who are the new or fast-growing players, and how are they different?","skill":"porters-five-forces","text":"Natural Cycles and Oura combine regulated algorithms with wearable temperature data, bypassing hormone sensing entirely."},{"exercise":"Industry Forces","section":"RIVAL","question":"Who are the established competitors, and what are their strengths and weaknesses?","skill":"porters-five-forces","text":"Natural Cycles and Clue bring regulated algorithms, brands, and datasets, but do not match hormonal methods."},{"exercise":"Industry Forces","section":"SUB","question":"What alternative products or services could customers use instead of ours?","skill":"porters-five-forces","text":"Standard clinician counselling, condoms, copper IUDs, fertility-awareness apps, and trial-and-error prescribing remain accessible substitutes."},{"exercise":"Key Trends","section":"SOCIO","question":"What changes in income, spending, population, or lifestyle could affect demand?","skill":"market-scan","text":"The 1.9 billion reproductive-age women create scale, but income gaps constrain premium personalised contraception."},{"exercise":"Key Trends","section":"CULT","question":"What changes in people's values, habits, or expectations could affect your business?","skill":"market-scan","text":"Users increasingly expect contraceptive decisions to prioritise autonomy, side-effect transparency, inclusivity, and shared decision-making."},{"exercise":"Key Trends","section":"TECH","question":"What new technologies are emerging that could impact your business?","skill":"market-scan","text":"Sweat and interstitial-fluid biosensors enable continuous monitoring, but reliable hormone sensing remains experimental."},{"exercise":"Key Trends","section":"REG","question":"What laws, rules, or regulations might affect your business?","skill":"market-scan","text":"FDA/MHRA approvals plus UK GDPR and state health-data laws demand evidence, surveillance, and strict consent."},{"exercise":"Macro-Econ","section":"INFRA","question":"What infrastructure helps or limits how this business can operate?","skill":"business-model","text":"Adoption requires sexual-health clinics, e-prescribing, interoperable EHRs, certified labs, and reliable smartphone access."},{"exercise":"Macro-Econ","section":"RES","question":"What important resources are getting more expensive, scarce, or difficult to access?","skill":"business-model","text":"Clinical-trial sites, hormone-sensor engineers, biocompatible adhesives, and diverse longitudinal datasets are scarce and costly."},{"exercise":"Macro-Econ","section":"CAP","question":"How easy or hard is it to get funding, investment, credit, or financial support?","skill":"business-model","text":"Femtech attracts capital, but device-plus-SaMD trials require specialist investors and long, milestone-based funding runways."},{"exercise":"Macro-Econ","section":"ECON","question":"What is happening in the wider economy, and how could it affect demand?","skill":"market-scan","text":"Economic downturns squeeze self-pay femtech spending, while payers prioritise measurable reductions in contraceptive failure costs."}]},{"idea_id":"smart_toilet","idea_name":"Smart Toilet Health Scanner","idea_one_liner":"A toilet attachment that passively monitors urine and waste daily for early disease signals.","stickies":[{"exercise":"Market Forces","section":"WHO","question":"Who are your most important customers, and is this group growing or shrinking?","skill":"value-proposition","text":"Health-conscious adults 50+ and chronic kidney disease patients represent an 850M-person globally growing segment."},{"exercise":"Market Forces","section":"WHY","question":"What are your customers trying to achieve, and what do they want more (or less) of?","skill":"value-proposition","text":"Early detection of kidney disease, diabetes, and UTIs without invasive blood draws or repeat clinic visits."},{"exercise":"Market Forces","section":"TRENDS","question":"What major changes or problems are happening in this market right now?","skill":"market-scan","text":"Aging populations, rising chronic disease prevalence, and preventive-care reimbursement shifts drive passive monitoring demand."},{"exercise":"Market Forces","section":"SWITCH","question":"What stops customers from trying a new solution, or what makes it easy to switch?","skill":"porters-five-forces","text":"Privacy taboo around waste data and plumbing retrofit complexity create significant customer switching friction."},{"exercise":"Market Forces","section":"WTP","question":"What types of customers are willing to pay the most and what are they willing to pay for?","skill":"pricing-strategy","text":"Insurers and affluent 50+ patients will pay $500-2000 device plus $20-50 monthly subscription for actionable biomarker insights."},{"exercise":"Industry Forces","section":"SUPPLY","question":"Who do we depend on to create, deliver, or support our offer?","skill":"porters-five-forces","text":"Sensor makers, plumbing OEMs like Toto and Kohler, plus cloud-AI providers are core supply dependencies."},{"exercise":"Industry Forces","section":"STAKE","question":"Who else can influence whether our business model works?","skill":"porters-five-forces","text":"FDA, MHRA, and GDPR regulators, insurers, hospital systems, and water utilities can each independently block adoption."},{"exercise":"Industry Forces","section":"ENTRY","question":"Who are the new or fast-growing players, and how are they different?","skill":"porters-five-forces","text":"Withings U-Scan, Casana's smart seat, and Stanford prototypes are fast-moving new entrants with consumer hardware traction."},{"exercise":"Industry Forces","section":"RIVAL","question":"Who are the established competitors, and what are their strengths and weaknesses?","skill":"porters-five-forces","text":"Established rivals include annual lab urine tests, Dexcom CGMs, and Function Health's $500 direct-to-consumer blood panels."},{"exercise":"Industry Forces","section":"SUB","question":"What alternative products or services could customers use instead of ours?","skill":"porters-five-forces","text":"Customers substitute with quarterly bloodwork, smartwatch ECG alerts, or at-home urine dipstick kits under $30."},{"exercise":"Key Trends","section":"SOCIO","question":"What changes in income, spending, population, or lifestyle could affect demand?","skill":"market-scan","text":"By 2030, 1 in 6 people globally will be over 50, sharply expanding chronic disease monitoring demand."},{"exercise":"Key Trends","section":"CULT","question":"What changes in people's values, habits, or expectations could affect your business?","skill":"market-scan","text":"Quantified-self culture normalizes passive biometrics; parallel privacy backlash intensifies scrutiny on waste-derived health data."},{"exercise":"Key Trends","section":"TECH","question":"What new technologies are emerging that could impact your business?","skill":"market-scan","text":"AI spectroscopy, microfluidic chips, and on-device inference now enable affordable toilet-seat biomarker detection."},{"exercise":"Key Trends","section":"REG","question":"What laws, rules, or regulations might affect your business?","skill":"market-scan","text":"FDA Class II medical device clearance plus GDPR and HIPAA compliance for waste-derived biometric data is required."},{"exercise":"Macro-Econ","section":"INFRA","question":"What infrastructure helps or limits how this business can operate?","skill":"business-model","text":"Home broadband, smart-home hubs, and retrofit plumbing limit adoption across multi-family dwellings and rental units."},{"exercise":"Macro-Econ","section":"RES","question":"What important resources are getting more expensive, scarce, or difficult to access?","skill":"business-model","text":"Optical sensors, reagent strips, and rare-earth elements face supply chain volatility and steadily rising unit costs."},{"exercise":"Macro-Econ","section":"CAP","question":"How easy or hard is it to get funding, investment, credit, or financial support?","skill":"business-model","text":"Digital health VC rebounded in 2025-26; FDA-cleared medtech commands Series A valuation premiums of 2-3x."},{"exercise":"Macro-Econ","section":"ECON","question":"What is happening in the wider economy, and how could it affect demand?","skill":"market-scan","text":"Healthcare cost inflation pushes insurers toward preventive monitoring, creating recession-resistant demand for chronic care tech."}]},{"idea_id":"ivf_closed_loop","idea_name":"IVF Closed-Loop Hormone Delivery","idea_one_liner":"Wearable that continuously measures reproductive hormones and auto-delivers the right dose via a subcutaneous pump throughout an IVF cycle.","stickies":[{"exercise":"Market Forces","section":"WHO","question":"Who are your most important customers, and is this group growing or shrinking?","skill":"value-proposition","text":"US IVF patients aged 30-44, ~80K fresh cycles annually and growing 5-10% yearly."},{"exercise":"Market Forces","section":"WHY","question":"What are your customers trying to achieve, and what do they want more (or less) of?","skill":"value-proposition","text":"Maximize mature egg yield and live-birth odds while minimizing clinic visits, injections, and cycle-cancellation anxiety."},{"exercise":"Market Forces","section":"TRENDS","question":"What major changes or problems are happening in this market right now?","skill":"market-scan","text":"Employer-covered fertility benefits surged; ASRM reports record cycles and rising OHSS rates from aggressive stimulation protocols."},{"exercise":"Market Forces","section":"SWITCH","question":"What stops customers from trying a new solution, or what makes it easy to switch?","skill":"porters-five-forces","text":"Patients trust their REI's protocol; switching means abandoning a years-long clinic relationship and risking cycle failure."},{"exercise":"Market Forces","section":"WTP","question":"What types of customers are willing to pay the most and what are they willing to pay for?","skill":"pricing-strategy","text":"Self-pay IVF patients already pay $20-30K per cycle; confident, high-income buyers will pay $5-10K add-on for success uplift."},{"exercise":"Industry Forces","section":"SUPPLY","question":"Who do we depend on to create, deliver, or support our offer?","skill":"porters-five-forces","text":"Merck/Organon and Ferring supply gonadotropins; Insulet and Medtronic dominate subcutaneous pump platforms we must license."},{"exercise":"Industry Forces","section":"STAKE","question":"Who else can influence whether our business model works?","skill":"porters-five-forces","text":"REIs control prescription authority and ultrasound interpretation; ASRM guideline writers can block or endorse our dosing claims."},{"exercise":"Industry Forces","section":"ENTRY","question":"Who are the new or fast-growing players, and how are they different?","skill":"porters-five-forces","text":"Startups like Oxford University continuous E2 patches, Eli Lilly's connected fertility acquisitions threaten our sensing core."},{"exercise":"Industry Forces","section":"RIVAL","question":"Who are the established competitors, and what are their strengths and weaknesses?","skill":"porters-five-forces","text":"Evernorth, Progyny, and Alife own IVF workflow data; established but static, weak on real-time hormone analytics."},{"exercise":"Industry Forces","section":"SUB","question":"What alternative products or services could customers use instead of ours?","skill":"porters-five-forces","text":"Manual Gonal-F pen injections plus twice-weekly blood draws remain the default; Embr Labs, Maven telehealth offer cheaper support."},{"exercise":"Key Trends","section":"SOCIO","question":"What changes in income, spending, population, or lifestyle could affect demand?","skill":"market-scan","text":"US female first-birth age hit 27.1 in 2024; TFR at 1.6 fuels 10%+ projected IVF volume growth through 2032."},{"exercise":"Key Trends","section":"CULT","question":"What changes in people's values, habits, or expectations could affect your business?","skill":"market-scan","text":"Dexcom-style passive continuous monitoring has reset consumer expectations; patients now expect wearable, app-native fertility care."},{"exercise":"Key Trends","section":"TECH","question":"What new technologies are emerging that could impact your business?","skill":"market-scan","text":"Aptamer-based E2 microneedle sensors cleared early animal trials in 2025; closed-loop insulin pumps provide the dosing regulatory template."},{"exercise":"Key Trends","section":"REG","question":"What laws, rules, or regulations might affect your business?","skill":"market-scan","text":"FDA combo-product pathway requires separate PMA for pump and BLA for biologic, plus SaMD review for dosing algorithm."},{"exercise":"Macro-Econ","section":"INFRA","question":"What infrastructure helps or limits how this business can operate?","skill":"business-model","text":"Refrigerated cold-chain biologics and accredited reproductive endocrinology clinics are minimum-viable distribution infrastructure today."},{"exercise":"Macro-Econ","section":"RES","question":"What important resources are getting more expensive, scarce, or difficult to access?","skill":"business-model","text":"Recombinant FSH API costs rose 9% in 2024; stable-isotope hormone assay reagents face single-source supplier risk."},{"exercise":"Macro-Econ","section":"CAP","question":"How easy or hard is it to get funding, investment, credit, or financial support?","skill":"business-model","text":"Femtech funding rebounded to $2.2B in 2025; Phase III combination-product trials still need $80-150M before exit."},{"exercise":"Macro-Econ","section":"ECON","question":"What is happening in the wider economy, and how could it affect demand?","skill":"market-scan","text":"Recession-sensitive elective spend, yet employer fertility benefits insulated 2024 cycle volumes even during consumer pullbacks."}]},{"idea_id":"digital_twin_foot","idea_name":"Digital Twin Foot","idea_one_liner":"AI Home Foot Screening for Diabetes Using Smartphone Vision, Thermal Analysis, and Pressure Monitoring.","stickies":[{"exercise":"Market Forces","section":"WHO","question":"Who are your most important customers, and is this group growing or shrinking?","skill":"value-proposition","text":"Within 589 million adults with diabetes, neuropathy and prior-ulcer patients form a growing beachhead."},{"exercise":"Market Forces","section":"WHY","question":"What are your customers trying to achieve, and what do they want more (or less) of?","skill":"value-proposition","text":"Patients want simple home checks that reveal change early, reducing ulcer anxiety and clinic visits."},{"exercise":"Market Forces","section":"TRENDS","question":"What major changes or problems are happening in this market right now?","skill":"market-scan","text":"Rising diabetes prevalence and podiatry backlogs shift prevention from episodic exams toward remote monitoring."},{"exercise":"Market Forces","section":"SWITCH","question":"What stops customers from trying a new solution, or what makes it easy to switch?","skill":"porters-five-forces","text":"Phone-only onboarding lowers switching friction; clinical trust, image quality, and workflow integration remain barriers."},{"exercise":"Market Forces","section":"WTP","question":"What types of customers are willing to pay the most and what are they willing to pay for?","skill":"pricing-strategy","text":"Risk-bearing health systems and insurers pay most for scalable monitoring linked to fewer ulcer-related admissions."},{"exercise":"Industry Forces","section":"SUPPLY","question":"Who do we depend on to create, deliver, or support our offer?","skill":"porters-five-forces","text":"Apple and Android camera APIs, EHR/CGM vendors, podiatrists, and later thermal-sensor manufacturers are critical."},{"exercise":"Industry Forces","section":"STAKE","question":"Who else can influence whether our business model works?","skill":"porters-five-forces","text":"MHRA/FDA regulators, NHS/insurer payers, podiatrists, diabetes charities, and EHR gatekeepers determine adoption."},{"exercise":"Industry Forces","section":"ENTRY","question":"Who are the new or fast-growing players, and how are they different?","skill":"porters-five-forces","text":"Siren and Spectral AI differentiate through smart socks and multispectral imaging rather than phone-only screening."},{"exercise":"Industry Forces","section":"RIVAL","question":"Who are the established competitors, and what are their strengths and weaknesses?","skill":"porters-five-forces","text":"Podimetrics SmartMat and Orpyx insoles offer validated sensing, but require dedicated hardware and payer integration."},{"exercise":"Industry Forces","section":"SUB","question":"What alternative products or services could customers use instead of ours?","skill":"porters-five-forces","text":"Monitoring-and-prompting competes with free self-checks, podiatry visits, and sensor mats, limiting diagnostic-level pricing."},{"exercise":"Key Trends","section":"SOCIO","question":"What changes in income, spending, population, or lifestyle could affect demand?","skill":"market-scan","text":"Ageing populations and 589 million adults with diabetes expand demand; digital exclusion concentrates among low-income patients."},{"exercise":"Key Trends","section":"CULT","question":"What changes in people's values, habits, or expectations could affect your business?","skill":"market-scan","text":"CGM-driven self-monitoring normalises daily data, but foot-image embarrassment and surveillance concerns threaten adherence."},{"exercise":"Key Trends","section":"TECH","question":"What new technologies are emerging that could impact your business?","skill":"market-scan","text":"On-device vision, low-cost thermal attachments, pressure insoles, and CGM APIs enable longitudinal multimodal risk tracking."},{"exercise":"Key Trends","section":"REG","question":"What laws, rules, or regulations might affect your business?","skill":"market-scan","text":"Monitoring-and-referral claims avoid diagnosis and amputation prediction, narrowing regulatory scope but requiring evidence and privacy controls."},{"exercise":"Macro-Econ","section":"INFRA","question":"What infrastructure helps or limits how this business can operate?","skill":"business-model","text":"Smartphone penetration, cloud hosting, CGM/EHR APIs, and podiatry referral pathways enable scale; interoperability gaps constrain it."},{"exercise":"Macro-Econ","section":"RES","question":"What important resources are getting more expensive, scarce, or difficult to access?","skill":"business-model","text":"Representative longitudinal foot-image datasets, clinical annotators, and validation cohorts are scarcer than cameras or cloud compute."},{"exercise":"Macro-Econ","section":"CAP","question":"How easy or hard is it to get funding, investment, credit, or financial support?","skill":"business-model","text":"Phone-camera MVP is capital-light; NIHR and Innovate UK grants can fund evidence before institutional investment."},{"exercise":"Macro-Econ","section":"ECON","question":"What is happening in the wider economy, and how could it affect demand?","skill":"market-scan","text":"Healthcare inflation strengthens prevention economics, yet constrained NHS budgets lengthen procurement and suppress self-pay demand."}]}],"generated_at":"2026-07-15","version":"v2-5ideas"};
+
+// === State ===
+// (state + allVotes are declared above; this comment kept for navigation)
+
+// === Render ===
+const ideasEl = document.getElementById("ideas");
+const secClass = { "Market Forces": "mf", "Industry Forces": "if", "Key Trends": "kt", "Macro-Econ": "me" };
+
+function render() {
+  ideasEl.innerHTML = "";
+  // Group stickies by exercise for cleaner layout
+  const grouped = {};
+  for (const s of DATA.ideas) {
+    const g = {};
+    for (const st of s.stickies) {
+      g[st.exercise] = g[st.exercise] || [];
+      g[st.exercise].push(st);
+    }
+    grouped[s.idea_id] = g;
+  }
+
+  for (const idea of DATA.ideas) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.draggable = true;
+    card.dataset.ideaId = idea.idea_id;
+
+    // Rank badge
+    const rank = state.ranks[idea.idea_id];
+    const rankBadge = (() => {
+      if (!rank) return "";
+      const emoji = ["🥇","🥈","🥉"][rank-1];
+      const label = ["1st","2nd","3rd"][rank-1];
+      return `<span class="rank-badge">${emoji} ${label}</span>`;
+    })();
+
+    let html = `<h2>${escapeHtml(idea.idea_name)} ${rankBadge}</h2>
+      <div class="one-liner">${escapeHtml(idea.idea_one_liner)}</div>
+      <div class="rank-buttons">
+        <button class="rb gold"   data-quick-rank="${idea.idea_id}" data-rank-to="1" title="Rank as 1st">🥇 1st</button>
+        <button class="rb silver" data-quick-rank="${idea.idea_id}" data-rank-to="2" title="Rank as 2nd">🥈 2nd</button>
+        <button class="rb bronze" data-quick-rank="${idea.idea_id}" data-rank-to="3" title="Rank as 3rd">🥉 3rd</button>
+      </div>`;
+    const exercises = ["Market Forces", "Industry Forces", "Key Trends", "Macro-Econ"];
+    for (const ex of exercises) {
+      if (!grouped[idea.idea_id][ex]) continue;
+      html += `<div class="stickies-h">${ex}</div>`;
+      for (const st of grouped[idea.idea_id][ex]) {
+        html += `<div class="sticky">
+          <span class="sec ${secClass[ex] || ''}">${st.section}</span>
+          ${escapeHtml(st.text)}
+        </div>`;
+      }
+    }
+    card.innerHTML = html;
+
+    // Apply rank class
+    if (rank === 1) card.classList.add("ranked-1", "ranked");
+    else if (rank === 2) card.classList.add("ranked-2", "ranked");
+    else if (rank === 3) card.classList.add("ranked-3", "ranked");
+
+    // Drag
+    card.addEventListener("dragstart", e => {
+      card.classList.add("dragging");
+      e.dataTransfer.setData("text/idea-id", idea.idea_id);
+    });
+    card.addEventListener("dragend", () => card.classList.remove("dragging"));
+
+    // Quick rank buttons (gold/silver/bronze)
+    card.querySelectorAll("[data-quick-rank]").forEach(btn => {
+      const rankTo = +btn.dataset.rankTo;
+      // Mark active if currently ranked at this slot
+      if (state.ranks[idea.idea_id] === rankTo) btn.classList.add("active");
+      btn.addEventListener("click", () => {
+        rankIdea(idea.idea_id, rankTo);
+      });
+    });
+
+    ideasEl.appendChild(card);
+  }
+  renderSlots();
+}
+
+function renderSlots() {
+  const slots = document.querySelectorAll(".slot");
+  const ideaById = Object.fromEntries(DATA.ideas.map(i => [i.idea_id, i]));
+  slots.forEach(slot => {
+    const rank = +slot.dataset.rank;
+    const id = Object.entries(state.ranks).find(([_, r]) => r === rank)?.[0];
+    const nameEl = slot.querySelector(".idea-name");
+    const removeBtn = slot.querySelector(".remove");
+    if (id) {
+      slot.classList.add("filled");
+      slot.classList.remove("empty");
+      nameEl.textContent = ideaById[id].idea_name;
+      removeBtn.hidden = false;
+    } else {
+      slot.classList.remove("filled");
+      slot.classList.add("empty");
+      nameEl.textContent = "— drag a card here —";
+      removeBtn.hidden = true;
+    }
+  });
+  // Results
+  const r = ["r1","r2","r3"].map((id, i) => {
+    const ideaId = Object.entries(state.ranks).find(([_, r]) => r === i+1)?.[0];
+    return ideaId ? ideaById[ideaId].idea_name : "—";
+  });
+  document.getElementById("r1").textContent = r[0];
+  document.getElementById("r2").textContent = r[1];
+  document.getElementById("r3").textContent = r[2];
+  document.getElementById("rv").textContent = state.voter || "—";
+  document.getElementById("results").classList.toggle("empty", !state.voter && r.every(x => x === "—"));
+}
+
+// === Drag-to-slot ===
+document.querySelectorAll(".slot").forEach(slot => {
+  slot.addEventListener("dragover", e => {
+    e.preventDefault();
+    slot.classList.add("drag-over");
+  });
+  slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+  slot.addEventListener("drop", e => {
+    e.preventDefault();
+    slot.classList.remove("drag-over");
+    const id = e.dataTransfer.getData("text/idea-id");
+    if (!id) return;
+    rankIdea(id, +slot.dataset.rank);
+  });
+  slot.querySelector(".remove").addEventListener("click", () => {
+    const rank = +slot.dataset.rank;
+    const id = Object.entries(state.ranks).find(([_, r]) => r === rank)?.[0];
+    if (id) { delete state.ranks[id]; saveState(); render(); }
+  });
+});
+
+// === Ranking logic ===
+function rankIdea(id, newRank) {
+  // Remove existing rank for this idea
+  delete state.ranks[id];
+  // If newRank slot is occupied by another idea, demote it to nowhere
+  const occupant = Object.entries(state.ranks).find(([_, r]) => r === newRank);
+  if (occupant) delete state.ranks[occupant[0]];
+  // Assign new rank
+  state.ranks[id] = newRank;
+  saveState();
+  render();
+}
+
+// === Submit vote ===
+document.getElementById("submit-vote").addEventListener("click", () => {
+  state.voter = document.getElementById("voter-name").value.trim() || "(anonymous)";
+  saveState();
+  // 1) Always save locally (works offline)
+  // 2) Push to Firebase if configured (so teammates see it live)
+  if (firebaseReady) {
+    pushVoteToFirebase(state.voter, state.ranks);
+    alert(`✅ Vote submitted for ${state.voter}.\n\n🥇 ${ideaName(ideaAtRank(state.ranks, 1))}\n🥈 ${ideaName(ideaAtRank(state.ranks, 2))}\n🥉 ${ideaName(ideaAtRank(state.ranks, 3))}\n\nYour teammates can see this now.`);
+  } else {
+    alert(`✅ Vote saved locally for ${state.voter}.\n\n🥇 ${ideaName(ideaAtRank(state.ranks, 1))}\n🥈 ${ideaName(ideaAtRank(state.ranks, 2))}\n🥉 ${ideaName(ideaAtRank(state.ranks, 3))}\n\n⚠️ Firebase not configured — others can't see your vote yet. See DEPLOY.md to set up live sync.`);
+  }
+});
+
+// === Live leaderboard ===
+function renderLeaderboard() {
+  const list = document.getElementById("lb-list");
+  const countEl = document.getElementById("lb-count");
+  const sEl = document.getElementById("lb-s");
+
+  const voters = Object.entries(allVotes);
+  countEl.textContent = voters.length;
+  sEl.textContent = voters.length === 1 ? "" : "s";
+
+  if (voters.length === 0) {
+    list.innerHTML = '<div class="lb-empty">No votes yet. Be the first!</div>';
+    return;
+  }
+
+  // Tally points: 1st = 3pts, 2nd = 2pts, 3rd = 1pt
+  const points = {};
+  for (const [, v] of voters) {
+    const r = v.ranks || {};
+    const at1 = ideaAtRank(r, 1);
+    const at2 = ideaAtRank(r, 2);
+    const at3 = ideaAtRank(r, 3);
+    if (at1) points[at1] = (points[at1] || 0) + 3;
+    if (at2) points[at2] = (points[at2] || 0) + 2;
+    if (at3) points[at3] = (points[at3] || 0) + 1;
+  }
+  // Rank ideas by total points
+  const ranked = Object.entries(points)
+    .map(([id, pts]) => ({ id, pts, name: ideaName(id) }))
+    .sort((a, b) => b.pts - a.pts);
+
+  // Show 1st/2nd/3rd place + the rest
+  const medals = ["🥇","🥈","🥉"];
+  const html = ranked.map((r, i) => {
+    const medal = medals[i] || "·";
+    const golds = voters.filter(([, v]) => ideaAtRank(v.ranks, 1) === r.id).length;
+    const silvers = voters.filter(([, v]) => ideaAtRank(v.ranks, 2) === r.id).length;
+    const bronzes = voters.filter(([, v]) => ideaAtRank(v.ranks, 3) === r.id).length;
+    return `<div class="lb-row">
+      <span class="lb-medal">${medal}</span>
+      <span class="lb-name">${escapeHtml(r.name || r.id)}</span>
+      <span class="lb-pts"><b>${r.pts}</b> pts</span>
+      <span class="lb-breakdown">${golds}×🥇 ${silvers}×🥈 ${bronzes}×🥉</span>
+    </div>`;
+  }).join("");
+
+  // Recent voters
+  const recentHtml = `<div class="lb-recent">
+    <span class="lb-rh">Recent voters:</span>
+    ${voters.slice(-5).reverse().map(([k, v]) =>
+      `<span class="lb-chip">${escapeHtml(v.voter || k)}</span>`).join("")}
+  </div>`;
+
+  list.innerHTML = html + recentHtml;
+}
+
+function ideaName(id) {
+  if (!id) return "—";
+  const idea = DATA.ideas.find(i => i.idea_id === id);
+  return idea ? idea.idea_name : id;
+}
+function ideaAtRank(ranks, n) {
+  // ranks = { idea_id: rankNumber } — find which idea is at rank n
+  return Object.entries(ranks || {}).find(([_, r]) => r === n)?.[0] || null;
+}
+
+document.getElementById("voter-name").addEventListener("input", e => {
+  state.voter = e.target.value.trim();
+  saveState();
+  renderSlots();
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+// === Init voter name field ===
+document.getElementById("voter-name").value = state.voter;
+
+render();
+subscribeVotes();
+renderLeaderboard();
+</script>
+</body>
+</html>
